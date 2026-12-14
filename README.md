@@ -156,6 +156,18 @@ schema = PersonSchema.new
 puts schema.to_json
 ```
 
+A subclass starts with its parent's properties. Redeclare one to change it:
+
+```ruby
+class EmployeeSchema < PersonSchema
+  string :employee_id
+  number :age, required: false
+end
+
+EmployeeSchema.properties.keys
+# => [:name, :age, :active, :address, :tags, :employee_id]
+```
+
 ### Factory Method
 
 ```ruby

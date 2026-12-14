@@ -5,7 +5,23 @@ module Schematist
     extend DSL
     include JsonOutput
 
+    INHERITED_STATE = %i[
+      @properties @required_properties @definitions @annotations @core_keywords
+      @object_keywords @conditions @dependencies @additional_properties @self_schema
+    ].freeze
+    private_constant :INHERITED_STATE
+
     class << self
+      def inherited(subclass)
+        super
+        INHERITED_STATE.each do |ivar|
+          next unless instance_variable_defined?(ivar)
+
+          subclass.instance_variable_set(ivar, deep_copy(instance_variable_get(ivar)))
+        end
+        subclass.annotations.delete(:title)
+      end
+
       def create(&block)
         schema_class = Class.new(Schema)
         schema_class.class_eval(&block)
@@ -131,6 +147,15 @@ module Schematist
       end
 
       private
+
+      def deep_copy(value)
+        case value
+        when Hash then value.to_h { |key, item| [key, deep_copy(item)] }
+        when Array then value.map { |item| deep_copy(item) }
+        when String, DSL::ConditionalBuilder then value.dup
+        else value
+        end
+      end
 
       def object_keyword(keyword, value)
         return object_keywords[keyword] if value.nil?

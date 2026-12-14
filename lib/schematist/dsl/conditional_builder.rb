@@ -22,6 +22,15 @@ module Schematist
         @schema_class = Class.new(Schema)
       end
 
+      def initialize_copy(source)
+        super
+        title = @schema_class.title
+        @schema_class = Class.new(@schema_class)
+        @schema_class.title(title) if title
+        @required = required.dup
+        @validations = validations.dup
+      end
+
       # Requires properties without saying anything else about them
       def requires(*fields)
         required.concat(fields.map(&:to_s))
