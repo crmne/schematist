@@ -68,6 +68,26 @@ RSpec.describe Schematist::Schema, "subclassing a schema class" do
     expect(parent.dependencies.keys).to eq(["card"])
   end
 
+  it "lets a subclass change an inherited dependency without changing the parent or a sibling" do
+    parent = build_schema_class do
+      string :card, required: false
+      dependent(:card) do
+        requires :expiry
+        string :holder
+      end
+    end
+    child = Class.new(parent)
+    sibling = Class.new(parent)
+
+    child.dependencies["card"].requires(:cvv)
+    child.dependencies["card"].string(:issuer)
+
+    expect(child.dependencies["card"].to_schema[:required]).to contain_exactly("holder", "expiry", "cvv", "issuer")
+    [parent, sibling].each do |schema|
+      expect(schema.dependencies["card"].to_schema[:required]).to contain_exactly("holder", "expiry")
+    end
+  end
+
   it "does not pass a parent's later properties to an existing subclass" do
     user_schema = Class.new(resource_schema)
     resource_schema.string :updated_at
@@ -88,5 +108,13 @@ RSpec.describe Schematist::Schema, "subclassing a schema class" do
     output = UserSchema.new.to_json_schema
     expect(output["title"]).to eq("UserSchema")
     expect(output["description"]).to eq("A resource")
+  end
+
+  it "keeps a parent's explicit title to the parent" do
+    resource_schema.title "Resource"
+    stub_const("UserSchema", Class.new(resource_schema))
+
+    expect(resource_schema.new.to_json_schema["title"]).to eq("Resource")
+    expect(UserSchema.new.to_json_schema["title"]).to eq("UserSchema")
   end
 end

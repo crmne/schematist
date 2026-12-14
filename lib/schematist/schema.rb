@@ -19,6 +19,7 @@ module Schematist
 
           subclass.instance_variable_set(ivar, deep_copy(instance_variable_get(ivar)))
         end
+        subclass.annotations.delete(:title)
       end
 
       def create(&block)
@@ -151,6 +152,7 @@ module Schematist
         case value
         when Hash then value.to_h { |key, item| [key, deep_copy(item)] }
         when Array then value.map { |item| deep_copy(item) }
+        when DSL::ConditionalBuilder then value.dup
         else value
         end
       end
