@@ -88,6 +88,27 @@ RSpec.describe Schematist::Schema, "subclassing a schema class" do
     end
   end
 
+  it "keeps an inherited dependency's own title" do
+    parent = build_schema_class do
+      string :card, required: false
+      dependent(:card) do
+        title "Card details"
+        string :holder
+      end
+    end
+
+    expect(Class.new(parent).dependencies["card"].to_schema[:title]).to eq("Card details")
+  end
+
+  it "keeps inherited strings apart from the parent" do
+    parent = build_schema_class { string :status, enum: [+"active"] }
+    child = Class.new(parent)
+
+    child.properties[:status][:enum].first.replace("archived")
+
+    expect(parent.properties[:status][:enum]).to eq(["active"])
+  end
+
   it "does not pass a parent's later properties to an existing subclass" do
     user_schema = Class.new(resource_schema)
     resource_schema.string :updated_at

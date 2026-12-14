@@ -24,7 +24,9 @@ module Schematist
 
       def initialize_copy(source)
         super
+        title = @schema_class.title
         @schema_class = Class.new(@schema_class)
+        @schema_class.title(title) if title
         @required = required.dup
         @validations = validations.dup
       end
