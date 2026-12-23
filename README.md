@@ -343,7 +343,7 @@ An array can have a `min_items` and `max_items` option to set the minimum and ma
 ```ruby
 array :tags, of: :string              # Array of strings
 array :scores, of: :number            # Array of numbers
-array :items, min_items: 1, max_items: 10  # Array with size constraints
+array :items, of: :string, min_items: 1, max_items: 10  # Array with size constraints
 
 array :items do                       # Array of objects
   object do
