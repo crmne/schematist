@@ -130,7 +130,7 @@ jobs:
     permissions:
       contents: write
       packages: write
-    secrets: inherit
+      id-token: write
 
   # Runs after schematist, which the compatibility gem depends on. Always runs, because its
   # version moves independently of schematist's, and it is a no-op once published.
@@ -140,5 +140,4 @@ jobs:
     uses: ./.github/workflows/release-compat.yml
     permissions:
       contents: read
-      packages: write
-    secrets: inherit
+      id-token: write
