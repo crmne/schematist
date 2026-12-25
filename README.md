@@ -343,7 +343,7 @@ An array can have a `min_items` and `max_items` option to set the minimum and ma
 ```ruby
 array :tags, of: :string              # Array of strings
 array :scores, of: :number            # Array of numbers
-array :items, min_items: 1, max_items: 10  # Array with size constraints
+array :items, of: :string, min_items: 1, max_items: 10  # Array with size constraints
 
 array :items do                       # Array of objects
   object do
@@ -601,8 +601,8 @@ class MySchema < Schematist::Schema
   # Using a reference in an array
   array :coordinates, of: :location
 
-  # Using a reference in an object via the `reference` option
-  object :home_location, reference: :location
+  # Using a reference in an object via the `of` option
+  object :home_location, of: :location
 
   # Using a reference in an object via block
   object :user do
@@ -613,7 +613,7 @@ class MySchema < Schematist::Schema
   object :ui_schema do
     string :element, enum: ["input", "button"]
     string :label
-    object :sub_schema, reference: :root
+    object :sub_schema, of: :root
   end
 end
 ```
